@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Princess Day — A Little More Magic</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --pink1:#fff0f6;
+      --pink2:#ff8ab6;
+      --accent:#ff2d8a;
+      --muted:#6b6b6b;
+      --glass: rgba(255,255,255,0.85);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:"Poppins",system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, #ffe7f1 0%, transparent 20%),
+                  radial-gradient(1000px 600px at 90% 90%, #fff0f6 0%, transparent 20%),
+                  linear-gradient(135deg,#fff8fb 0%, #ffeef6 50%, #fff0f6 100%);
+      color:#333; overflow:hidden;
+    }
+
+    /* Layout */
+    .app{
+      position:relative;
+      height:100vh;
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      position:relative;
+      width:min(1100px,96vw);
+      height:min(760px,92vh);
+      background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,245,250,0.85));
+      border-radius:22px;
+      box-shadow: 0 20px 50px rgba(255,115,180,0.12), 0 6px 18px rgba(0,0,0,0.08);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      padding:24px;
+      align-items:stretch;
+    }
+
+    /* Left: slides */
+    .slides{
+      position:relative;
+      overflow:hidden;
+      padding:26px;
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,240,248,0.4));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .slide{
+      position:absolute;
+      inset:24px 24px 24px 24px;
+      padding:28px;
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      background:transparent;
+      opacity:0;
+      transform: translateX(40px) scale(.98);
+      transition: all 600ms cubic-bezier(.2,.9,.2,1);
+      pointer-events:none;
+    }
+    .slide.active{
+      opacity:1;
+      transform: translateX(0) scale(1);
+      pointer-events:auto;
+    }
+
+    h1,h2{margin:6px 0 12px 0; color:var(--accent); font-weight:800; text-shadow: 0 6px 18px rgba(255,50,130,0.08)}
+    h1{font-family:"Great Vibes",cursive; font-size:48px; letter-spacing:1px;}
+    h2{font-size:26px}
+
+    .typed-text{
+      font-style:italic;
+      font-weight:600;
+      font-size:18px;
+      color:var(--accent);
+      border-right:3px solid var(--accent);
+      white-space:pre-wrap;
+      max-width:90%;
+      padding-right:6px;
+      min-height:44px;
+    }
+
+    /* right column: controls + gallery */
+    .side{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+      justify-content:flex-start;
+    }
+
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+    }
+
+    .btn{
+      appearance:none;
+      border:0;
+      background:linear-gradient(180deg,var(--accent), #c40e6b);
+      color:white;
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(255,80,150,0.14);
+    }
+    .btn.ghost{
+      background:transparent;
+      color:var(--accent);
+      border:2px solid rgba(255,45,138,0.15);
+      box-shadow:none;
+    }
+
+    .progress{
+      height:10px;
+      background:linear-gradient(90deg,#ffd5e6,#ffb0d1);
+      border-radius:999px;
+      overflow:hidden;
+      position:relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .progress > i{
+      position:absolute; left:0; top:0; bottom:0; width:0%;
+      background: linear-gradient(90deg,#ff2d8a,#ff7bb0);
+      transition: width 400ms ease;
+    }
+
+    .gallery{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    .gallery img{
+      width:110px;
+      height:80px;
+      object-fit:cover;
+      border-radius:10px;
+      border:4px solid rgba(255,255,255,0.8);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      cursor:pointer;
+      transition: transform 200ms ease;
+    }
+    .gallery img:hover{ transform:translateY(-6px) scale(1.02) }
+
+    .questions{
+      background:var(--glass);
+      padding:12px;
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:flex-start;
+    }
+    .radio-row{ display:flex; gap:8px; flex-wrap:wrap;}
+    .radio{
+      background:white;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,45,138,0.08);
+      cursor:pointer;
+      font-weight:700;
+      color:var(--accent);
+      display:flex; align-items:center; gap:8px;
+    }
+    .radio input{ accent-color:var(--accent) }
+
+    /* decorative hearts/sparkles but using canvas for performance */
+    .decor{
+      position:absolute; inset:0; pointer-events:none;
+    }
+
+    /* footer note */
+    .note{ font-size:13px; color:var(--muted); margin-top:auto; text-align:center; }
+
+    /* responsive */
+    @media (max-width:980px){
+      .card{ grid-template-columns: 1fr; height:95vh; padding:14px; gap:12px; }
+      .slides{ order:2 }
+      .side{ order:1 }
+    }
+
+    /* small utility */
+    .center{display:flex;align-items:center;gap:8px}
+    .muted{color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" role="region" aria-label="Princess Day presentation">
+      <div class="slides" id="slidesContainer">
+        <!-- Slide 0 -->
+        <section class="slide active" id="slide-0" aria-hidden="false">
+          <h1>Happy Princess Day, My Love 👑</h1>
+          <div class="typed-text" id="t0" aria-live="polite"></div>
+          <div style="height:18px"></div>
+          <div class="center" style="gap:12px">
+            <button class="btn" id="nextBtn">Next ✨</button>
+            <button class="btn ghost" id="pauseBtn">Pause Auto</button>
+            <div class="muted">Tip: Use ← / → keys to navigate</div>
+          </div>
+        </section>
+
+        <!-- Slide 1 -->
+        <section class="slide" id="slide-1" aria-hidden="true">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div style="font-size:48px">🌹❤️🌹</div>
+            <div>
+              <h2>I love my jaan — always</h2>
+              <div class="typed-text" id="t1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 2: gallery -->
+        <section class="slide" id="slide-2" aria-hidden="true">
+          <h2>Our Beautiful Memories 💑</h2>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+            <!-- Placeholder images, replace with your real photos (same-origin recommended) -->
+            <img src="couple1.jpg" alt="Memory 1" style="width:180px;height:120px;border-radius:12px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.06)">
+            <img src="couple2.jpg" alt="Memory 2" style="width:180px;height:120px;border-radius:12px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.06)">
+            <img src="couple3.jpg" alt="Memory 3" style="width:180px;height:120px;border-radius:12px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.06)">
+            <img src="couple4.jpg" alt="Memory 4" style="width:180px;height:120px;border-radius:12px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.06)">
+          </div>
+          <div style="height:14px"></div>
+          <div class="typed-text" id="t2"></div>
+        </section>
+
+        <!-- Slide 3: wishes -->
+        <section class="slide" id="slide-3" aria-hidden="true">
+          <h2>Three Wishes for Princess Day 🌟</h2>
+          <ol style="margin-top:10px;color:var(--accent);font-weight:700">
+            <li>Happy & healthy life — sada muskuraana 🎂</li>
+            <li>God's blessings & prosperity 🙏</li>
+            <li>I promise — hamesha saath rahenge 💑</li>
+          </ol>
+          <div style="height:12px"></div>
+          <div class="typed-text" id="t3"></div>
+        </section>
+
+        <!-- Slide 4: interactive question -->
+        <section class="slide" id="slide-4" aria-hidden="true">
+          <h2>Do you love me? 😘</h2>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:12px;">
+            <img src="couple_pic.jpg" alt="Couple" style="width:160px;height:120px;object-fit:cover;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,0.08)">
+            <div class="questions" style="flex:1">
+              <div class="radio-row" role="radiogroup" aria-label="love choices" id="loveChoices">
+                <label class="radio"><input type="radio" name="love" value="yes"> a. yes</label>
+                <label class="radio"><input type="radio" name="love" value="no"> b. no</label>
+                <label class="radio"><input type="radio" name="love" value="thoda"> c. thoda thoda</label>
+                <label class="radio"><input type="radio" name="love" value="sayad"> d. sayad</label>
+                <label class="radio"><input type="radio" name="love" value="pata"> e. pata nahi</label>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:10px;">
+                <button class="btn" id="submitLove">Submit</button>
+                <button class="btn ghost" id="cheerBtn">Surprise 🎉</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 5: thanks -->
+        <section class="slide" id="slide-5" aria-hidden="true">
+          <h1>I love you most, my Princess 💖</h1>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+            <div style="font-size:38px">🌹❤️🌹💖</div>
+            <div class="typed-text" id="t5"></div>
+          </div>
+        </section>
+
+        <!-- Slide 6: final -->
+        <section class="slide" id="slide-6" aria-hidden="true">
+          <h1>Forever Together 🌈</h1>
+          <div class="typed-text" id="t6"></div>
+          <div style="height:14px"></div>
+          <p class="muted">The End... but our love story continues ✨</p>
+        </section>
+      </div>
+
+      <aside class="side" aria-label="controls and gallery">
+        <div class="controls">
+          <div style="flex:1">
+            <div class="progress" aria-hidden="true">
+              <i id="progBar"></i>
+            </div>
+          </div>
+          <div style="width:220px;display:flex;gap:8px;align-items:center;justify-content:flex-end">
+            <button class="btn ghost" id="prevBtn">◀ Prev</button>
+            <button class="btn" id="playMusicBtn">🔊 Music</button>
+          </div>
+        </div>
+
+        <div>
+          <strong class="muted">Gallery</strong>
+          <div class="gallery" id="thumbs">
+            <img src="couple1.jpg" alt="thumb1">
+            <img src="couple2.jpg" alt="thumb2">
+            <img src="couple3.jpg" alt="thumb3">
+            <img src="couple4.jpg" alt="thumb4">
+          </div>
+        </div>
+
+        <div>
+          <strong class="muted">Quick actions</strong>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn ghost" id="restartBtn">Restart</button>
+            <button class="btn ghost" id="downloadBtn">Download</button>
+          </div>
+        </div>
+
+        <div style="margin-top:auto">
+          <div class="note">Swap the placeholder images/music with your own files (same folder) for best experience.</div>
+        </div>
+      </aside>
+
+      <!-- decorative canvas for hearts/confetti -->
+      <canvas class="decor" id="decorCanvas" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <!-- lightweight accessible audio element with controls via JS -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="romantic_song.mp3" type="audio/mpeg">
+    <!-- fallback: no audio -->
+  </audio>
+
+  <script>
+    /* ----------------------
+       Slide + typing manager
+       ---------------------- */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    let idx = 0;
+    let auto = true;
+    let autoTimer = null;
+    const AUTO_DELAY = 8000; // 8s
+    const progBar = document.getElementById('progBar');
+
+    // Typing texts
+    const texts = [
+      "Tum mere life mein aayi ho aur sabko bright kar diya. Stay happy always and be mine forever! 🌹✨",
+      "Thank you for the adventures, laughter, and love. Tum ho mere sab kuch—my princess, my jaan! 🚀😄",
+      "Ye moments tumhare saath mere treasures hain. Thank you for every smile and hug! 🎉❤️",
+      "Tumne mere wishes ko true kar diya—thank you! 🌈",
+      "", // question slide, no auto message
+      "Thank you for saying yes! Tum ho mere sab—let's make more magic! ✨",
+      "My love, thank you for coming into my life aur filling it with happiness, growth, aur dreams. Tum mere princess ho, my jaan, my everything. Happy Princess Day—love you endlessly! 💑✨"
+    ];
+
+    // simple typewriter that can be interrupted
+    const typeStates = {}; // keep per element
+    function typeText(el, text, speed=36){
+      if(!el) return Promise.resolve();
+      return new Promise(resolve=>{
+        if(typeStates[el.id]) {
+          // cancel previous
+          typeStates[el.id].cancel();
+        }
+        let i = 0, cancelled=false;
+        function cancel(){ cancelled=true; }
+        typeStates[el.id] = { cancel };
+        el.textContent = '';
+        el.style.borderRight = '3px solid var(--accent)';
+        function tick(){
+          if(cancelled){ el.style.borderRight='none'; resolve(); return; }
+          if(i < text.length){
+            el.textContent += text.charAt(i++);
+            setTimeout(tick, speed + (Math.random()*30));
+          } else {
+            // finish
+            setTimeout(()=>{ el.style.borderRight='none'; resolve(); }, 400);
+          }
+        }
+        tick();
+      });
+    }
+
+    async function showSlide(n){
+      if(n<0) n=0;
+      if(n>=total) n=total-1;
+      // deactivate
+      slides.forEach((s,i)=>{
+        s.classList.toggle('active', i===n);
+        s.setAttribute('aria-hidden', i===n ? 'false' : 'true');
+      });
+      idx = n;
+      updateProgress();
+      // start typing for slide if text present
+      const tEl = document.getElementById('t'+n);
+      if(tEl && texts[n]){
+        await typeText(tEl, texts[n]);
+      }
+    }
+
+    function next(){
+      if(idx < total-1) showSlide(idx+1);
+    }
+    function prev(){
+      if(idx > 0) showSlide(idx-1);
+    }
+
+    // Auto advance with pause/resume handling
+    function startAuto(){
+      stopAuto();
+      auto = true;
+      autoTimer = setInterval(()=>{ if(idx<total-1) next(); else { stopAuto(); } }, AUTO_DELAY);
+    }
+    function stopAuto(){ auto=false; if(autoTimer) clearInterval(autoTimer); autoTimer=null; }
+
+    // controls
+    document.getElementById('nextBtn').addEventListener('click', next);
+    document.getElementById('prevBtn').addEventListener('click', prev);
+    const pauseBtn = document.getElementById('pauseBtn');
+    pauseBtn.addEventListener('click', ()=>{
+      if(auto) { stopAuto(); pauseBtn.textContent='Resume Auto'; } else { startAuto(); pauseBtn.textContent='Pause Auto'; }
+    });
+
+    // keyboard navigation
+    window.addEventListener('keydown', e=>{
+      if(e.key === 'ArrowRight') next();
+      if(e.key === 'ArrowLeft') prev();
+    });
+
+    // progress bar update
+    function updateProgress(){
+      const pct = Math.round((idx/(total-1))*100);
+      progBar.style.width = pct + '%';
+    }
+
+    // thumbs click to go to gallery slide
+    document.getElementById('thumbs').addEventListener('click', e=>{
+      if(e.target && e.target.tagName === 'IMG'){
+        // open clicked image in a simple new window/tab for now
+        window.open(e.target.src, '_blank');
+      }
+    });
+
+    // restart / download placeholders
+    document.getElementById('restartBtn').addEventListener('click', ()=> showSlide(0));
+    document.getElementById('downloadBtn').addEventListener('click', ()=>{
+      alert('To share this, zip the folder with images and the page and send it, or host it somewhere special for her ✨');
+    });
+
+    // question submit: only allow "yes"
+    document.getElementById('submitLove').addEventListener('click', ()=>{
+      const sel = document.querySelector('input[name="love"]:checked');
+      if(sel && sel.value === 'yes'){
+        // celebration
+        popConfetti();
+        showSlide(idx+1);
+      } else {
+        // gentle nudge
+        shakeElement(document.getElementById('slide-4'));
+        alert('Please pick "a. yes" to continue... or try the Surprise 🎉 button!');
+      }
+    });
+
+    // surprise button: show confetti and advance
+    document.getElementById('cheerBtn').addEventListener('click', ()=>{
+      popConfetti(120);
+    });
+
+    // simple shake animation
+    function shakeElement(el){
+      el.style.transition = 'transform 120ms';
+      el.style.transform = 'translateX(-8px)';
+      setTimeout(()=>{ el.style.transform='translateX(8px)'; }, 120);
+      setTimeout(()=>{ el.style.transform='translateX(0)'; }, 260);
+    }
+
+    // Music controls
+    const bg = document.getElementById('bgMusic');
+    const playMusicBtn = document.getElementById('playMusicBtn');
+    let musicOn = false;
+    playMusicBtn.addEventListener('click', async ()=>{
+      if(!musicOn){
+        try{
+          await bg.play();
+          musicOn = true;
+          playMusicBtn.textContent = '🔊 Mute';
+        }catch(err){
+          // autoplay may be blocked — show controls
+          alert('Browser may block autoplay — replace the audio file or click play when allowed.');
+          bg.controls = true;
+        }
+      } else {
+        bg.pause(); musicOn=false; playMusicBtn.textContent='🔊 Music';
+      }
+    });
+
+    // initialize
+    showSlide(0);
+    startAuto();
+
+    /* ----------------------
+       Confetti / hearts canvas
+       ---------------------- */
+    const canvas = document.getElementById('decorCanvas');
+    const ctx = canvas.getContext('2d');
+    let W=0,H=0, particles=[];
+    function resizeCanvas(){
+      canvas.width = W = window.innerWidth;
+      canvas.height = H = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function createParticles(n=60){
+      for(let i=0;i<n;i++){
+        particles.push({
+          x: rand(0,W),
+          y: rand(-H/2, -10),
+          vx: rand(-0.4,0.4),
+          vy: rand(1.2,3.6),
+          size: rand(8,20),
+          life: rand(60,140),
+          age:0,
+          type: Math.random()>0.5 ? 'heart' : 'star',
+          hue: Math.floor(rand(320,350))
+        });
+      }
+    }
+
+    function drawParticle(p){
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      const s = p.size/14;
+      if(p.type === 'heart'){
+        ctx.fillStyle = `hsl(${p.hue} 85% 60% / 0.95)`;
+        ctx.beginPath();
+        ctx.moveTo(0, -6*s);
+        ctx.bezierCurveTo(6*s, -22*s, 28*s, -6*s, 0, 18*s);
+        ctx.bezierCurveTo(-28*s, -6*s, -6*s, -22*s, 0, -6*s);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `hsl(${p.hue} 80% 70% / 0.95)`;
+        ctx.beginPath();
+        for(let i=0;i<5;i++){
+          ctx.lineTo(Math.cos((18+72*i)/180*Math.PI)*8*s, -Math.sin((18+72*i)/180*Math.PI)*8*s);
+          ctx.lineTo(Math.cos((54+72*i)/180*Math.PI)*4*s, -Math.sin((54+72*i)/180*Math.PI)*4*s);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function popConfetti(count=90){
+      createParticles(count);
+      if(!animating){
+        animating = true;
+        requestAnimationFrame(animate);
+      }
+    }
+
+    let animating=false;
+    function animate(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03; // gravity
+        p.age++;
+        drawParticle(p);
+        if(p.y > H + 40 || p.age > p.life) particles.splice(i,1);
+      }
+      if(particles.length > 0) requestAnimationFrame(animate);
+      else animating=false;
+    }
+
+    // small random floating hearts on idle
+    setInterval(()=>{ if(Math.random()>0.65) createParticles(Math.floor(rand(1,4))); }, 1200);
+
+    /* ----------------------
+       Small UX touches
+       ---------------------- */
+    // make the typing start for first visible slide only after DOM ready (already done)
+    // ensure auto will pause when user interacts
+    ['click','touchstart','keydown'].forEach(ev=>{
+      document.addEventListener(ev, ()=>{ if(auto) { stopAuto(); pauseBtn.textContent='Resume Auto'; } }, { once:true });
+    });
+
+    // Improve accessibility: focus outline for keyboard users
+    document.body.addEventListener('keydown', (e)=>{
+      if(e.key === 'Tab') document.body.classList.add('show-focus');
+    });
+  </script>
+</body>
+</html>
